@@ -1,0 +1,66 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/upload-artifact@v7
+        with:
+          name: action.yml
+          path: action.yml
+
+  test:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: [build]
+    permissions:
+      issues: write
+    strategy:
+      matrix:
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["windows-latest", "ubuntu-latest", "macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: action.yml
+          path: .
+
+      - name: Create issue content
+        run: echo "#[CI] test ${{ matrix.os }}" > issue.md
+
+      - name: Test create issue from file
+        id: ciff
+        uses: step-security/create-issue-from-file@v6
+        with:
+          title: '[CI] test ${{ matrix.os }}'
+          content-filepath: ./issue.md
+
+      - name: Close Issue
+        uses: ./
+        with:
+          issue-number: ${{ steps.ciff.outputs.issue-number }}
+          comment: |
+            [CI]
+            test ${{ matrix.os }}
+          labels: |
+            wontfix
+            ci-test
