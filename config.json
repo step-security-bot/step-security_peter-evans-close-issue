@@ -1,0 +1,12 @@
+{
+  "$comment": "Managed automatically when syncing with upstream. Do not edit by hand.",
+  "schema_version": 1,
+  "onboarding_type": "copied",
+  "action_type": "composite",
+  "upstream": {
+    "repository": "peter-evans/close-issue",
+    "synced_tag": "v3.0.2",
+    "synced_commit": "ac31d4547588c18e3998b6cfaa1c2b9c759dc935",
+    "archived": false
+  }
+}
